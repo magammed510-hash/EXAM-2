@@ -19,7 +19,7 @@ const Dashboard = () => {
             <div className="stat-text">
               <p>{t('netTotal')}</p>
               <h3 className="orange-text">
-                {money(totals.owesMe - totals.iOwe)} <small>TJS</small>
+                {money(totals.owesMe - totals.iOwe)} TJS
               </h3>
             </div>
           </div>
@@ -27,7 +27,7 @@ const Dashboard = () => {
             <div className="stat-text">
               <p>{t('owesMe')}</p>
               <h3 className="green-text">
-                {money(totals.owesMe)} <small>TJS</small>
+                {money(totals.owesMe)} TJS
               </h3>
             </div>
           </div>
@@ -35,7 +35,7 @@ const Dashboard = () => {
             <div className="stat-text">
               <p>{t('iOwe')}</p>
               <h3 className="red-text">
-                {money(totals.iOwe)} <small>TJS</small>
+                {money(totals.iOwe)} TJS
               </h3>
             </div>
           </div>
