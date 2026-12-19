@@ -17,7 +17,7 @@ function expiresAt(token: string | null) {
 export default function RequireSession() {
   const token = localStorage.getItem('token');
   const expiry = expiresAt(token);
-  const [validAtStart] = useState(() => expiry > Date.now() && !!localStorage.getItem('user'));
+  const [validAtStart] = useState(() => expiry > Date.now() && Boolean(localStorage.getItem('user')));
   const client = useQueryClient();
   const navigate = useNavigate();
 

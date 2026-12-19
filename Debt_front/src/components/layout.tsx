@@ -34,7 +34,7 @@ const Layout = () => {
     onClose,
     clickOutside,
     onSubmit,
-  } = useDebtModal(!!user);
+  } = useDebtModal(Boolean(user));
 
   if (!user) return <Navigate to="/login" />;
 
