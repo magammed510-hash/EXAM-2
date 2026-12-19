@@ -21,7 +21,6 @@ export function useDebtTable(archive) {
   const search = params.get('q') || '';
   const contact = params.get('contact') || '';
   const folder = params.get('folder') || '';
-  const sort = params.get('sort') === 'amount' ? 'amount' : '';
 
   function update(name: string, value: string) {
     const next = new URLSearchParams(params);
@@ -71,11 +70,10 @@ export function useDebtTable(archive) {
     return elem.contact_name.toLowerCase().includes(textToFind);
   });
 
-  if (sort === 'amount') filtered.sort((a, b) => b.amount - a.amount);
   const pages = Math.max(1, Math.ceil(filtered.length / 10));
   const page = Math.min(pages, Math.max(1, Math.floor(Number(params.get('page')) || 1)));
   const list = filtered.slice((page - 1) * 10, page * 10);
-  const controls = { page, pages, sort, update, error: error || remove.error };
+  const controls = { page, pages, update, error: error || remove.error };
 
   function searchText(event) {
     update('q', event.target.value);

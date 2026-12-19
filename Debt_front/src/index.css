@@ -274,12 +274,11 @@ body.dark .badge.blue {
   color: #8cbaff;
 }
 
-.debt-pages, .debt-sort {
+.debt-pages {
  display: inline-flex;
  align-items: center;
  gap: 8px;
  margin: 0 16px 12px 0;
 }
-.debt-sort input {width: 16px;height:16px;}
 .debt-pages button {padding:4px 12px;color:inherit;background:transparent;border:1px solid #aab4c4;border-radius:6px;}
 .debt-pages button:disabled {opacity:0.5;}
