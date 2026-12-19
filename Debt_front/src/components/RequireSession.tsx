@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { Outlet, useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { logout } from '../api/requests';
+import { api, apiErrorMessage } from '../api/api';
+import type { User } from '../api/types';
+import { useTranslation } from 'react-i18next';
 
 function expiresAt(token: string | null) {
   if (!token) return 0;
@@ -17,7 +20,10 @@ function expiresAt(token: string | null) {
 export default function RequireSession() {
   const token = localStorage.getItem('token');
   const expiry = expiresAt(token);
-  const [validAtStart] = useState(() => expiry > Date.now() && Boolean(localStorage.getItem('user')));
+  const { t } = useTranslation();
+  const [verified, setVerified] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const [attempt, setAttempt] = useState(0);
   const client = useQueryClient();
   const navigate = useNavigate();
 
@@ -54,6 +60,46 @@ export default function RequireSession() {
     };
   }, [token, expiry, client, navigate]);
 
-  if (!validAtStart) return null;
+  useEffect(() => {
+    if (!token || expiry <= Date.now() || !localStorage.getItem('user')) return;
+    const controller = new AbortController();
+
+    async function verify() {
+      try {
+        const { data } = await api.get<User>('/users/me', {
+          signal: controller.signal,
+          timeout: 10000,
+        });
+        if (controller.signal.aborted || token !== localStorage.getItem('token')) return;
+        if (!data?.id || !data.username || expiry <= Date.now()) {
+          window.dispatchEvent(new Event('session-expired'));
+          return;
+        }
+        localStorage.setItem('user', JSON.stringify(data));
+        setVerified(token);
+      } catch (err) {
+        if (!controller.signal.aborted) setError(apiErrorMessage(err));
+      }
+    }
+    void verify();
+    return () => controller.abort();
+  }, [token, expiry, attempt]);
+
+  if (error) {
+    return (
+      <div role="alert">
+        {error}
+        <button
+          onClick={() => {
+            setError('');
+            setAttempt(attempt + 1);
+          }}
+        >
+          {t('retry')}
+        </button>
+      </div>
+    );
+  }
+  if (!token || verified !== token) return <p className="center">{t('loading')}</p>;
   return <Outlet />;
 }

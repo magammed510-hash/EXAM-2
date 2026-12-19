@@ -16,7 +16,9 @@ import '../src/i18n/i18n';
 import Users from '../src/pages/users/users';
 import Archive from '../src/pages/archive/archive';
 
-const server = setupServer();
+const server = setupServer(
+  http.get('*/api/users/me', () => HttpResponse.json({ id: '1', username: 'Ali' })),
+);
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
   cleanup();
@@ -88,6 +90,27 @@ function protectedPage() {
     </Routes>,
   );
 }
+it('blocks access without a login even with a stored username', async () => {
+  localStorage.setItem('user', JSON.stringify({ username: 'Ali' }));
+  protectedPage();
+  await screen.findByText('Login required');
+  expect(localStorage.getItem('user')).toBeNull();
+});
+it('does not mount the private page before the server accepts the session', async () => {
+  session(Date.now() / 1000 + 60);
+  let calls = 0;
+  server.use(
+    http.get('*/api/users/me', () => new HttpResponse(null, { status: 401 })),
+    http.get('*/api/users', () => {
+      calls++;
+      return HttpResponse.json([]);
+    }),
+  );
+  protectedPage();
+  await screen.findByText('Login required');
+  expect(calls).toBe(0);
+  expect(localStorage.getItem('token')).toBeNull();
+});
 it('redirects when a protected request gets 401 without refreshing', async () => {
   session(Date.now() / 1000 + 60);
   server.use(http.get('*/api/users', () => new HttpResponse(null, { status: 401 })));
