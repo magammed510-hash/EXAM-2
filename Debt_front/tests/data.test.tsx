@@ -1,3 +1,6 @@
+import RequireSession from '../src/components/RequireSession';
+import Register from '../src/pages/register/register';
+import Login from '../src/pages/login/login';
 import { Provider } from 'react-redux';
 import { Routes, Route } from 'react-router-dom';
 import Profile from '../src/pages/profile/profile';
@@ -12,7 +15,6 @@ import { setupServer } from 'msw/node';
 import '../src/i18n/i18n';
 import Users from '../src/pages/users/users';
 import Archive from '../src/pages/archive/archive';
-import { getUsers } from '../src/api/requests';
 
 const server = setupServer();
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
@@ -71,25 +73,72 @@ it('loads more users from one API response', async () => {
   expect(calls).toBe(1);
 });
 
-it('refreshes expired tokens once for concurrent requests', async () => {
-  localStorage.setItem('token', 'old');
+function session(exp: number) {
+  localStorage.setItem('token', 'header.' + btoa(JSON.stringify({ exp })) + '.signature');
   localStorage.setItem('refreshToken', 'old-refresh');
-  let calls = 0;
-  server.use(
-    http.get('*/api/users', ({ request }) =>
-      request.headers.get('authorization') === 'Bearer new'
-        ? HttpResponse.json([])
-        : new HttpResponse(null, { status: 401 }),
-    ),
-    http.post('*/api/auth/refresh', async () => {
-      calls++;
-      await delay(30);
-      return HttpResponse.json({ accessToken: 'new', refreshToken: 'next' });
-    }),
+  localStorage.setItem('user', JSON.stringify({ username: 'Ali' }));
+}
+function protectedPage() {
+  show(
+    <Routes>
+      <Route element={<RequireSession />}>
+        <Route path="/" element={<Users />} />
+      </Route>
+      <Route path="/login" element={<p>Login required</p>} />
+    </Routes>,
   );
-  await Promise.all([getUsers(), getUsers()]);
-  expect(calls).toBe(1);
-  expect(localStorage.getItem('refreshToken')).toBe('next');
+}
+it('redirects when a protected request gets 401 without refreshing', async () => {
+  session(Date.now() / 1000 + 60);
+  server.use(http.get('*/api/users', () => new HttpResponse(null, { status: 401 })));
+  protectedPage();
+  await screen.findByText('Login required');
+  expect(localStorage.getItem('refreshToken')).toBeNull();
+});
+it('expires while idle', async () => {
+  session(Date.now() / 1000 + 400 / 1000);
+  server.use(http.get('*/api/users', () => HttpResponse.json([])));
+  protectedPage();
+  await screen.findByText('No data yet');
+  await screen.findByText('Login required');
+  expect(localStorage.getItem('token')).toBeNull();
+});
+it('blocks an expired session on initial load', async () => {
+  session(1);
+  protectedPage();
+  await screen.findByText('Login required');
+  expect(localStorage.getItem('user')).toBeNull();
+});
+it('requires login after registering', async () => {
+  const auth = { accessToken: 'test', refreshToken: 'refresh', user: { username: 'Ali' } };
+  server.use(
+    http.post('*/api/auth/register', () => HttpResponse.json(auth)),
+    http.post('*/api/auth/login', () => HttpResponse.json(auth)),
+  );
+  show(
+    <Provider store={store}>
+      <Routes>
+        <Route path="/" element={<Register />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/dashboard" element={<p>Home page</p>} />
+      </Routes>
+    </Provider>,
+  );
+  function fill(name, value) {
+    fireEvent.change(document.querySelector('[name="' + name + '"]'), { target: { value } });
+  }
+  fill('username', 'Ali');
+  fill('password', 'secret123');
+  fill('business_name', 'Shop');
+  fill('email', 'ali@example.com');
+  fireEvent.submit(document.querySelector('form'));
+  await screen.findByText('Login', { selector: 'button' });
+  expect(localStorage.getItem('token')).toBeNull();
+  fill('username', 'Ali');
+  fill('password', 'secret123');
+  fireEvent.submit(document.querySelector('form'));
+  await screen.findByText('Home page');
+  expect(localStorage.getItem('token')).toBe('test');
 });
 
 it('shows only paid debts and restores a row after failed deletion', async () => {

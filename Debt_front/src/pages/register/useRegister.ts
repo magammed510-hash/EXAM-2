@@ -6,7 +6,7 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation } from '@tanstack/react-query';
-import { signup, saveAuth } from '../../api/requests';
+import { signup, logout } from '../../api/requests';
 
 const schema = z.object({
   business_name: z.string().min(1, 'required'),
@@ -40,11 +40,11 @@ export function useRegister() {
 
   const mutation = useMutation({
     mutationFn: signup,
-    onSuccess: (data) => {
+    onSuccess: () => {
       client.removeQueries();
       dispatch(resetSession());
-      saveAuth(data);
-      navigate('/dashboard');
+      logout();
+      navigate('/login', { replace: true });
     },
   });
 

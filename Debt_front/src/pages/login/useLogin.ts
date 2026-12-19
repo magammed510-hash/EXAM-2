@@ -27,7 +27,7 @@ export function useLogin() {
       client.removeQueries();
       dispatch(resetSession());
       saveAuth(data);
-      navigate('/dashboard');
+      navigate('/dashboard', { replace: true });
     },
   });
 
