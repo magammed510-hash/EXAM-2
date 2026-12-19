@@ -2,28 +2,22 @@ import { useRef, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { addPayment } from '../api/requests';
 
-export const usePayment = () =>
-  usePaymentForm(useState(''), useState(0), useRef(null), useQueryClient(), useRef(null));
-const usePaymentForm = (name, balance, debtId, client, dialog) =>
-  paymentActions(
-    name,
-    balance,
-    debtId,
-    dialog,
-    useMutation({
-      mutationFn: addPayment,
-      onSuccess() {
-        dialog.current.close();
-        client.invalidateQueries();
-      },
-    }),
-  );
-const paymentActions = ([name, setName], [balance, setBalance], debtId, dialog, pay) => ({
-  name,
-  balance,
-  dialog,
-  pay,
-  openPay(debt) {
+export function usePayment() {
+  const [name, setName] = useState('');
+  const [balance, setBalance] = useState(0);
+  const debtId = useRef(null);
+  const queryClient = useQueryClient();
+  const dialog = useRef(null);
+
+  const pay = useMutation({
+    mutationFn: addPayment,
+    onSuccess() {
+      closePay();
+      queryClient.invalidateQueries();
+    },
+  });
+
+  function openPay(debt) {
     debtId.current = debt.id;
     setName(debt.contact_name);
     const left = Number((debt.amount - debt.paid).toFixed(2));
@@ -34,17 +28,17 @@ const paymentActions = ([name, setName], [balance, setBalance], debtId, dialog, 
     form.amount.value = left;
     form.date.value = new Date().toLocaleDateString('sv-SE');
     dialog.current.showModal();
-  },
+  }
 
-  closePay() {
+  function closePay() {
     dialog.current.close();
-  },
+  }
 
-  cancelPay(event) {
+  function cancelPay(event) {
     if (pay.isPending) event.preventDefault();
-  },
+  }
 
-  savePay(event) {
+  function savePay(event) {
     event.preventDefault();
     const form = event.currentTarget;
     const date = new Date(form.date.value + 'T12:00:00');
@@ -55,5 +49,6 @@ const paymentActions = ([name, setName], [balance, setBalance], debtId, dialog, 
       paid_at: date.toISOString(),
       note: form.note.value.trim(),
     });
-  },
-});
+  }
+  return { name, dialog, balance, pay, openPay, closePay, cancelPay, savePay };
+}

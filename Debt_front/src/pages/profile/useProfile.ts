@@ -9,32 +9,28 @@ const langs = [
   { code: 'tj', label: 'TJ Тоҷикӣ' },
 ];
 
-export const useProfile = () =>
-  profileActions(
-    useTranslation(),
-    useNavigate(),
-    useState(localStorage.getItem('theme') === 'dark'),
-  );
-const profileActions = ({ t, i18n }, navigate, [dark, setDark]) => ({
-  t,
-  i18n,
-  user: getUser(),
-  dark,
-  langs,
-  changeTheme: () => {
+export function useProfile() {
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const user = getUser();
+  const [dark, setDark] = useState(localStorage.getItem('theme') === 'dark');
+
+  const changeTheme = () => {
     const nextDark = !dark;
     setDark(nextDark);
     document.body.classList.toggle('dark', nextDark);
     localStorage.setItem('theme', nextDark ? 'dark' : 'light');
-  },
+  };
 
-  changeLang: (code) => {
+  const changeLang = (code) => {
     localStorage.setItem('lang', code);
     i18n.changeLanguage(code);
-  },
+  };
 
-  exitAccount: () => {
+  const exitAccount = () => {
     logout();
     navigate('/login');
-  },
-});
+  };
+
+  return { t, i18n, user, dark, langs, changeTheme, changeLang, exitAccount };
+}

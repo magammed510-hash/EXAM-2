@@ -1,12 +1,12 @@
 import './users.css';
 import { useUsers } from './useUsers';
 
-const Users = () => renderUsers(useUsers());
+const Users = () => {
+  const { t, search, list, isPending, searchText } = useUsers();
 
-const renderUsers = ({ t, search, list, isPending, searchText }) =>
-  isPending ? (
-    <h3 className="center">{t('loading')}</h3>
-  ) : (
+  if (isPending) return <h3 className="center">{t('loading')}</h3>;
+
+  return (
     <div className="page">
       <h1>{t('users')}</h1>
 
@@ -33,5 +33,6 @@ const renderUsers = ({ t, search, list, isPending, searchText }) =>
       </div>
     </div>
   );
+};
 
 export default Users;

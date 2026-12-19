@@ -20,32 +20,38 @@ const bars = [
   { label: 'Strong', color: '#15803d', width: '100%' },
 ];
 
-const checkPass = (password: string) =>
-  bars[Number(password.length >= 8) + Number(/[A-Z]/.test(password)) + Number(/\d/.test(password))];
-export const useRegister = () =>
-  useAuthForm(useNavigate(), useState(false), useForm({ resolver: zodResolver(schema) }));
-const useAuthForm = (navigate, [show, setShow], { register, handleSubmit, formState, control }) =>
-  authActions(
-    register,
-    handleSubmit,
-    formState.errors,
-    show,
-    setShow,
-    useMutation({
-      mutationFn: signup,
-      onSuccess: (data) => {
-        saveAuth(data);
-        navigate('/dashboard');
-      },
-    }),
-    checkPass(useWatch({ control, name: 'password', defaultValue: '' })),
-  );
-const authActions = (register, handleSubmit, errors, show, setShow, mutation, bar) => ({
-  register,
-  errors,
-  show,
-  showPass: () => setShow(!show),
-  mutation,
-  onSubmit: handleSubmit((form) => mutation.mutate(form)),
-  bar,
-});
+function checkPass(password: string) {
+  let points = 0;
+  if (password.length >= 8) points++;
+  if (/[A-Z]/.test(password)) points++;
+  if (/\d/.test(password)) points++;
+  return bars[points];
+}
+
+export function useRegister() {
+  const navigate = useNavigate();
+  const [show, setShow] = useState(false);
+
+  const { register, handleSubmit, control, formState } = useForm({ resolver: zodResolver(schema) });
+
+  const mutation = useMutation({
+    mutationFn: signup,
+    onSuccess: (data) => {
+      saveAuth(data);
+      navigate('/dashboard');
+    },
+  });
+
+  const errors = formState.errors;
+  const password = useWatch({ control, name: 'password', defaultValue: '' });
+  const bar = checkPass(password);
+  function showPass() {
+    setShow(!show);
+  }
+
+  const onSubmit = handleSubmit(function sendForm(form) {
+    mutation.mutate(form);
+  });
+
+  return { register, errors, show, showPass, onSubmit, mutation, bar };
+}

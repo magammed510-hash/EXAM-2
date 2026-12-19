@@ -6,11 +6,9 @@ import './layout.css';
 
 const menu = ['dashboard', 'debts', 'archive', 'contacts', 'folders', 'users'];
 
-const Layout = () => renderLayout(getUser(), useDebtModal(!!getUser()));
-
-const renderLayout = (
-  user,
-  {
+const Layout = () => {
+  const user = getUser();
+  const {
     t,
     dialog,
     contacts,
@@ -27,11 +25,11 @@ const renderLayout = (
     onClose,
     clickOutside,
     onSubmit,
-  },
-) =>
-  !user ? (
-    <Navigate to="/login" />
-  ) : (
+  } = useDebtModal(!!user);
+
+  if (!user) return <Navigate to="/login" />;
+
+  return (
     <div className="layout">
       <aside className="sidebar">
         <p className="brand">ADL 5:8</p>
@@ -147,5 +145,6 @@ const renderLayout = (
       </main>
     </div>
   );
+};
 
 export default Layout;

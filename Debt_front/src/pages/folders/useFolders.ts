@@ -10,72 +10,96 @@ const schema = z.object({
   name: z.string().min(1, 'required'),
 });
 
-export const useFolderDetails = () =>
-  useFolderDialog(
-    useState({ id: null, name: '' }),
-    useRef(null),
-    useQuery({ queryKey: ['debts'], queryFn: getDebts }),
-  );
-const useFolderDialog = ([selected, setSelected], dialog, { data: debts = [] }) => ({
-  dialog,
-  selected,
-  list: debts.filter((elem) => elem.folder_id === selected.id),
-  openDetails(folder) {
+export function useFolderDetails(debts) {
+  const [selected, setSelected] = useState({ id: null, name: '' });
+  const dialog = useRef(null);
+  const list = debts.filter((elem) => elem.folder_id === selected.id);
+
+  function openDetails(folder) {
     setSelected(folder);
     dialog.current.showModal();
-  },
-  closeDetails: () => dialog.current.close(),
-});
+  }
 
-export const useFolders = () =>
-  useFolderActions(
-    useTranslation(),
-    useQueryClient(),
-    useState(false),
-    useForm({ resolver: zodResolver(schema), defaultValues: { name: '' } }),
-    useQuery({ queryKey: ['debts'], queryFn: getDebts }),
-    useQuery({ queryKey: ['folders'], queryFn: getFolders }),
-  );
-const useFolderActions = (
-  { t },
-  client,
-  [open, setOpen],
-  { register, handleSubmit, reset, formState },
-  { data: debts = [] },
-  { data: folders = [] },
-) => ({
-  t,
-  open,
-  register,
-  formState,
-  ...formActions(
-    handleSubmit,
-    useMutation({
-      mutationFn: addFolder,
-      onSuccess() {
-        client.invalidateQueries({ queryKey: ['folders'] });
-        reset();
-        setOpen(false);
-      },
-    }),
-  ),
-  ...deleteActions(
-    useMutation({ mutationFn: deleteFolder, onSuccess: () => client.invalidateQueries() }),
-  ),
-  openForm: () => setOpen(true),
-  closeForm: () => setOpen(false),
-  clickOutside(event) {
-    if (event.target === event.currentTarget) setOpen(false);
-  },
+  function closeDetails() {
+    dialog.current.close();
+  }
 
-  folderList: [{ id: null, name: t('noFolder') }, ...folders],
-  sumFolder: (id, direction) =>
-    debts
-      .filter((d) => d.folder_id === id && d.direction === direction)
-      .reduce((sum, d) => sum + (d.amount - d.paid), 0),
-});
-const formActions = (handleSubmit, add) => ({
-  add,
-  onSubmit: handleSubmit((form) => add.mutate(form)),
-});
-const deleteActions = (remove) => ({ removeFolder: (id) => remove.mutate(id) });
+  return { dialog, selected, list, openDetails, closeDetails };
+}
+
+export function useFolders() {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+
+  const [open, setOpen] = useState(false);
+
+  const { data: folders = [] } = useQuery({ queryKey: ['folders'], queryFn: getFolders });
+  const { data: debts = [] } = useQuery({ queryKey: ['debts'], queryFn: getDebts });
+
+  const { register, handleSubmit, reset, formState } = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: { name: '' },
+  });
+
+  const add = useMutation({
+    mutationFn: addFolder,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['folders'] });
+      reset();
+      setOpen(false);
+    },
+  });
+
+  const remove = useMutation({
+    mutationFn: deleteFolder,
+    onSuccess: () => queryClient.invalidateQueries(),
+  });
+
+  function sumFolder(folderId, direction) {
+    let total = 0;
+    for (const elem of debts) {
+      if (elem.folder_id === folderId && elem.direction === direction) {
+        total += elem.amount - elem.paid;
+      }
+    }
+    return total;
+  }
+
+  const folderList = [{ id: null, name: t('noFolder') }, ...folders];
+
+  function openForm() {
+    setOpen(true);
+  }
+
+  function closeForm() {
+    setOpen(false);
+  }
+
+  function clickOutside(event) {
+    if (event.target === event.currentTarget) closeForm();
+  }
+
+  function removeFolder(id) {
+    remove.mutate(id);
+  }
+
+  const onSubmit = handleSubmit(function sendForm(form) {
+    add.mutate(form);
+  });
+
+  return {
+    t,
+    open,
+    debts,
+    folderList,
+    sumFolder,
+    register,
+    formState,
+    add,
+    openForm,
+    closeForm,
+    clickOutside,
+    onSubmit,
+    removeFolder,
+  };
+}

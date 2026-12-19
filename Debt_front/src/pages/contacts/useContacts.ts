@@ -13,65 +13,102 @@ const schema = z.object({
   folder: z.string(),
 });
 
-export const useContacts = () =>
-  useContactActions(
-    useTranslation(),
-    useQueryClient(),
-    useState(false),
-    useForm({
-      resolver: zodResolver(schema),
-      defaultValues: { name: '', phone: '', note: '', folder: '' },
-    }),
-    useQuery({ queryKey: ['debts'], queryFn: getDebts }),
-    useQuery({ queryKey: ['folders'], queryFn: getFolders }),
-    useState(''),
-    useQuery({ queryKey: ['contacts'], queryFn: getContacts }),
-  );
-const useContactActions = (
-  { t },
-  client,
-  [open, setOpen],
-  { register, handleSubmit, reset, formState },
-  { data: debts = [] },
-  { data: folders = [] },
-  [search, setSearch],
-  { data: contacts = [] },
-) => ({
-  t,
-  open,
-  register,
-  formState,
-  ...formActions(
-    handleSubmit,
-    useMutation({
-      mutationFn: ({ name, phone, note, folder }: any) =>
-        addContact({ name, phone, note, folder_id: folder || undefined }),
-      onSuccess() {
-        client.invalidateQueries({ queryKey: ['contacts'] });
-        reset();
-        setOpen(false);
-      },
-    }),
-  ),
-  ...deleteActions(
-    useMutation({ mutationFn: deleteContact, onSuccess: () => client.invalidateQueries() }),
-  ),
-  openForm: () => setOpen(true),
-  closeForm: () => setOpen(false),
-  clickOutside(event) {
-    if (event.target === event.currentTarget) setOpen(false);
-  },
-  folders,
-  search,
-  searchText: (event) => setSearch(event.target.value),
-  list: contacts.filter((elem) => elem.name.toLowerCase().includes(search.toLowerCase())),
-  netTotal: (id) =>
-    debts
-      .filter((d) => d.contact_id === id)
-      .reduce((sum, d) => sum + (d.direction === 'they_owe_me' ? 1 : -1) * (d.amount - d.paid), 0),
-});
-const formActions = (handleSubmit, add) => ({
-  add,
-  onSubmit: handleSubmit((form) => add.mutate(form)),
-});
-const deleteActions = (remove) => ({ removeContact: (id) => remove.mutate(id) });
+export function useContacts() {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const [search, setSearch] = useState('');
+  const [open, setOpen] = useState(false);
+
+  const { data: contacts = [] } = useQuery({ queryKey: ['contacts'], queryFn: getContacts });
+  const { data: debts = [] } = useQuery({ queryKey: ['debts'], queryFn: getDebts });
+  const { data: folders = [] } = useQuery({ queryKey: ['folders'], queryFn: getFolders });
+
+  const { register, handleSubmit, reset, formState } = useForm({
+    resolver: zodResolver(schema),
+    defaultValues: { name: '', phone: '', note: '', folder: '' },
+  });
+
+  function saveContact(form) {
+    return addContact({
+      name: form.name,
+      phone: form.phone,
+      note: form.note,
+      folder_id: form.folder || undefined,
+    });
+  }
+
+  const add = useMutation({
+    mutationFn: saveContact,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['contacts'] });
+      reset();
+      setOpen(false);
+    },
+  });
+
+  const remove = useMutation({
+    mutationFn: deleteContact,
+    onSuccess: () => queryClient.invalidateQueries(),
+  });
+
+  function netTotal(contactId) {
+    let total = 0;
+    for (const elem of debts) {
+      if (elem.contact_id !== contactId) continue;
+      const balance = elem.amount - elem.paid;
+      if (elem.direction === 'they_owe_me') {
+        total += balance;
+      } else {
+        total -= balance;
+      }
+    }
+    return total;
+  }
+
+  const textToFind = search.toLowerCase();
+  const list = contacts.filter((elem) => {
+    return elem.name.toLowerCase().includes(textToFind);
+  });
+
+  function openForm() {
+    setOpen(true);
+  }
+
+  function closeForm() {
+    setOpen(false);
+  }
+
+  function clickOutside(event) {
+    if (event.target === event.currentTarget) closeForm();
+  }
+
+  function searchText(event) {
+    setSearch(event.target.value);
+  }
+
+  function removeContact(id) {
+    remove.mutate(id);
+  }
+
+  const onSubmit = handleSubmit(function sendForm(form) {
+    add.mutate(form);
+  });
+
+  return {
+    t,
+    search,
+    open,
+    folders,
+    register,
+    formState,
+    add,
+    list,
+    netTotal,
+    searchText,
+    openForm,
+    closeForm,
+    clickOutside,
+    onSubmit,
+    removeContact,
+  };
+}

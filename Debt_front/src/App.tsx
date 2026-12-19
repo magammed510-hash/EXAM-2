@@ -10,21 +10,23 @@ import Folders from './pages/folders/folders';
 import Users from './pages/users/users';
 import Profile from './pages/profile/profile';
 
-const App = () => (
-  <Routes>
-    <Route path="/login" element={<Login />} />
-    <Route path="/register" element={<Register />} />
-    <Route element={<Layout />}>
-      <Route path="/dashboard" element={<Dashboard />} />
-      <Route path="/debts" element={<Debts />} />
-      <Route path="/archive" element={<Archive />} />
-      <Route path="/contacts" element={<Contacts />} />
-      <Route path="/folders" element={<Folders />} />
-      <Route path="/users" element={<Users />} />
-      <Route path="/profile" element={<Profile />} />
-    </Route>
-    <Route path="*" element={<Navigate to="/dashboard" />} />
-  </Routes>
-);
+const App = () => {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route element={<Layout />}>
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/debts" element={<Debts />} />
+        <Route path="/archive" element={<Archive />} />
+        <Route path="/contacts" element={<Contacts />} />
+        <Route path="/folders" element={<Folders />} />
+        <Route path="/users" element={<Users />} />
+        <Route path="/profile" element={<Profile />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/dashboard" />} />
+    </Routes>
+  );
+};
 
 export default App;

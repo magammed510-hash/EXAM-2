@@ -1,32 +1,74 @@
 import { api } from './api';
 
-export const login = (body) => api.post('/auth/login', body).then(({ data }) => data);
+export async function login(body) {
+  const { data } = await api.post('/auth/login', body);
+  return data;
+}
 
-export const signup = (body) => api.post('/auth/register', body).then(({ data }) => data);
+export async function signup(body) {
+  const { data } = await api.post('/auth/register', body);
+  return data;
+}
 
-export const getSummary = () => api.get('/dashboard/summary').then(({ data }) => data);
+export async function getSummary() {
+  const { data } = await api.get('/dashboard/summary');
+  return data;
+}
 
-export const getDebts = () => api.get('/debts').then(({ data }) => data);
+export async function getDebts() {
+  const { data } = await api.get('/debts');
+  return data;
+}
 
-export const addDebt = (body) => api.post('/debts', body).then(({ data }) => data);
+export async function addDebt(body) {
+  const { data } = await api.post('/debts', body);
+  return data;
+}
 
-export const deleteDebt = (id) => api.delete(`/debts/${id}`).then(({ data }) => data);
+export async function deleteDebt(id) {
+  const { data } = await api.delete(`/debts/${id}`);
+  return data;
+}
 
-export const addPayment = ({ id, ...payment }) => api.post(`/debts/${id}/payments`, payment).then(({ data }) => data);
+export async function addPayment({ id, ...payment }) {
+  const { data } = await api.post(`/debts/${id}/payments`, payment);
+  return data;
+}
 
-export const getContacts = () => api.get('/contacts').then(({ data }) => data);
+export async function getContacts() {
+  const { data } = await api.get('/contacts');
+  return data;
+}
 
-export const addContact = (body) => api.post('/contacts', body).then(({ data }) => data);
+export async function addContact(body) {
+  const { data } = await api.post('/contacts', body);
+  return data;
+}
 
-export const deleteContact = (id) => api.delete(`/contacts/${id}`).then(({ data }) => data);
+export async function deleteContact(id) {
+  const { data } = await api.delete(`/contacts/${id}`);
+  return data;
+}
 
-export const getFolders = () => api.get('/folders').then(({ data }) => data);
+export async function getFolders() {
+  const { data } = await api.get('/folders');
+  return data;
+}
 
-export const addFolder = (body) => api.post('/folders', body).then(({ data }) => data);
+export async function addFolder(body) {
+  const { data } = await api.post('/folders', body);
+  return data;
+}
 
-export const deleteFolder = (id) => api.delete(`/folders/${id}`).then(({ data }) => data);
+export async function deleteFolder(id) {
+  const { data } = await api.delete(`/folders/${id}`);
+  return data;
+}
 
-export const getUsers = () => api.get('/users').then(({ data }) => data);
+export async function getUsers() {
+  const { data } = await api.get('/users');
+  return data;
+}
 
 export function saveAuth(data) {
   localStorage.setItem('token', data.accessToken);
@@ -34,7 +76,9 @@ export function saveAuth(data) {
   localStorage.setItem('user', JSON.stringify(data.user));
 }
 
-export const getUser = () => JSON.parse(localStorage.getItem('user'));
+export function getUser() {
+  return JSON.parse(localStorage.getItem('user'));
+}
 
 export function logout() {
   localStorage.removeItem('token');
@@ -42,4 +86,6 @@ export function logout() {
   localStorage.removeItem('user');
 }
 
-export const money = (value) => Number(value).toLocaleString('ru-RU');
+export function money(value) {
+  return Number(value).toLocaleString('ru-RU');
+}

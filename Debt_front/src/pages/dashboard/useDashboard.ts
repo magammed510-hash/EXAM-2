@@ -5,17 +5,19 @@ import { getSummary, getUser } from '../../api/requests';
 const year = new Date().getFullYear();
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-export const paymentInfo = (elem) => ({
-  elem,
-  outgoing: elem.direction === 'i_owe_them',
-  color: elem.direction === 'i_owe_them' ? 'red' : 'green',
-  sign: elem.direction === 'i_owe_them' ? '-' : '+',
-  date: new Date(elem.paid_at).toLocaleString(),
-});
-export const useDashboard = () => ({
-  t: useTranslation().t,
-  user: getUser(),
-  summary: useQuery({ queryKey: ['summary'], queryFn: getSummary }).data,
-  year,
-  months,
-});
+export function paymentInfo(payment) {
+  const outgoing = payment.direction === 'i_owe_them';
+  const color = outgoing ? 'red' : 'green';
+  const sign = outgoing ? '-' : '+';
+  const date = new Date(payment.paid_at).toLocaleString();
+  return { outgoing, color, sign, date };
+}
+
+export function useDashboard() {
+  const { t } = useTranslation();
+  const user = getUser();
+
+  const { data: summary } = useQuery({ queryKey: ['summary'], queryFn: getSummary });
+
+  return { t, user, summary, year, months };
+}

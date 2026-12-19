@@ -11,28 +11,29 @@ const schema = z.object({
   password: z.string().min(1, 'required'),
 });
 
-export const useLogin = () =>
-  useAuthForm(useNavigate(), useState(false), useForm({ resolver: zodResolver(schema) }));
-const useAuthForm = (navigate, [show, setShow], { register, handleSubmit, formState }) =>
-  authActions(
-    register,
-    handleSubmit,
-    formState.errors,
-    show,
-    setShow,
-    useMutation({
-      mutationFn: login,
-      onSuccess: (data) => {
-        saveAuth(data);
-        navigate('/dashboard');
-      },
-    }),
-  );
-const authActions = (register, handleSubmit, errors, show, setShow, mutation) => ({
-  register,
-  errors,
-  show,
-  showPass: () => setShow(!show),
-  mutation,
-  onSubmit: handleSubmit((form) => mutation.mutate(form)),
-});
+export function useLogin() {
+  const navigate = useNavigate();
+  const [show, setShow] = useState(false);
+
+  const { register, handleSubmit, formState } = useForm({ resolver: zodResolver(schema) });
+
+  const mutation = useMutation({
+    mutationFn: login,
+    onSuccess: (data) => {
+      saveAuth(data);
+      navigate('/dashboard');
+    },
+  });
+
+  const errors = formState.errors;
+
+  function showPass() {
+    setShow(!show);
+  }
+
+  const onSubmit = handleSubmit(function sendForm(form) {
+    mutation.mutate(form);
+  });
+
+  return { register, errors, show, showPass, onSubmit, mutation };
+}
