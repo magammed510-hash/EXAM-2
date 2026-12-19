@@ -1,8 +1,9 @@
+import {keys} from '../api/queries';
 import { useQuery } from '@tanstack/react-query';
 import { getSummary } from '../api/requests';
 
 export function useCards() {
-  const { data } = useQuery({ queryKey: ['summary'], queryFn: getSummary });
+  const { data } = useQuery({ queryKey: keys.summary(), queryFn: getSummary });
 
   if (!data) return null;
 

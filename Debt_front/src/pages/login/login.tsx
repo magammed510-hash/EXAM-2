@@ -1,3 +1,4 @@
+import { useAppSelector, selectSession } from '../../store/session';
 import { apiErrorMessage } from '../../api/api';
 import { useTranslation } from 'react-i18next';
 import './login.css';
@@ -5,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { useLogin } from './useLogin';
 
 const Login = () => {
+  const { logoutFailed } = useAppSelector(selectSession);
   const { t } = useTranslation();
   const { register, errors, show, showPass, onSubmit, mutation } = useLogin();
 
@@ -18,6 +20,7 @@ const Login = () => {
           <Link to="/register">{t('noAccount')}</Link>
         </div>
 
+        {logoutFailed && <p role="alert">{t('logoutWarning')}</p>}
         <label>{t('username')}</label>
         <input placeholder={t('username')} {...register('username')} />
         {errors.username && <p className="field-error">{t('required')}</p>}

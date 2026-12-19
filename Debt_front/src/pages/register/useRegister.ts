@@ -1,3 +1,5 @@
+import { useAppDispatch, resetSession } from '../../store/session';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm, useWatch } from 'react-hook-form';
@@ -29,6 +31,8 @@ function checkPass(password: string) {
 }
 
 export function useRegister() {
+  const dispatch = useAppDispatch();
+  const client = useQueryClient();
   const navigate = useNavigate();
   const [show, setShow] = useState(false);
 
@@ -37,6 +41,8 @@ export function useRegister() {
   const mutation = useMutation({
     mutationFn: signup,
     onSuccess: (data) => {
+      client.removeQueries();
+      dispatch(resetSession());
       saveAuth(data);
       navigate('/dashboard');
     },

@@ -1,4 +1,10 @@
 export default {
+  more: 'Load more',
+  retry: 'Retry',
+  loadFailed: 'Could not load users',
+  logoutWarning: 'Signed out locally. Server sign-out could not be confirmed.',
+  byAmount: 'Largest amount first',
+  page: 'Page',
   dashboard: 'Dashboard',
   debts: 'Debts',
   archive: 'Archive',

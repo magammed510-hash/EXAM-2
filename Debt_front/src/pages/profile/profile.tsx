@@ -1,9 +1,12 @@
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import './profile.css';
 import { useProfile } from './useProfile';
 
 const Profile = () => {
-  const { t, i18n, user, dark, langs, changeTheme, changeLang, exitAccount } = useProfile();
+  const { signingOut, t, i18n, user, dark, langs, changeTheme, changeLang, exitAccount } =
+    useProfile();
+
+  if (!user) return <Navigate to="/login" replace />;
 
   return (
     <div className="page">
@@ -50,7 +53,7 @@ const Profile = () => {
         </div>
       </div>
 
-      <button className="logout" onClick={exitAccount}>
+      <button disabled={signingOut} className="logout" onClick={exitAccount}>
         {t('logout')}
       </button>
     </div>

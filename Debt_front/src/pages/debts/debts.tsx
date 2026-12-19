@@ -1,3 +1,4 @@
+import DebtControls from '../../components/DebtControls';
 import { money } from '../../api/requests';
 import { useDebtTable, debtDates } from '../../components/useDebtTable';
 import { useCards } from '../../components/useCards';
@@ -7,7 +8,7 @@ import { apiErrorMessage } from '../../api/api';
 const Debts = () => {
   const {
     t,
-    search,
+    controls,search,
     contact,
     folder,
     contacts,
@@ -26,6 +27,7 @@ const Debts = () => {
   return (
     <div className="page">
       <h1>{t('debts')}</h1>
+<DebtControls {...controls}/>
       {totals && (
         <div className="cards">
           <div className="stat">

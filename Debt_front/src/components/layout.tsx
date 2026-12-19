@@ -1,3 +1,6 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { usersQuery, keys } from '../api/queries';
+import { getDebts } from '../api/requests';
 import { Link, NavLink, Navigate, Outlet } from 'react-router-dom';
 import { getUser } from '../api/requests';
 import { apiErrorMessage } from '../api/api';
@@ -7,6 +10,12 @@ import './layout.css';
 const menu = ['dashboard', 'debts', 'archive', 'contacts', 'folders', 'users'];
 
 const Layout = () => {
+  const client = useQueryClient();
+  function prefetch(page: string) {
+    if (page === 'users') void client.prefetchQuery(usersQuery);
+    if (page === 'debts' || page === 'archive')
+      void client.prefetchQuery({ queryKey: keys.debts(), queryFn: getDebts });
+  }
   const user = getUser();
   const {
     t,
@@ -35,7 +44,13 @@ const Layout = () => {
         <p className="brand">ADL 5:8</p>
         <nav>
           {menu.map((elem) => (
-            <NavLink key={elem} to={`/${elem}`} className={() => 'nav'}>
+            <NavLink
+              onMouseEnter={() => prefetch(elem)}
+              onFocus={() => prefetch(elem)}
+              key={elem}
+              to={`/${elem}`}
+              className={() => 'nav'}
+            >
               {t(elem)}
             </NavLink>
           ))}

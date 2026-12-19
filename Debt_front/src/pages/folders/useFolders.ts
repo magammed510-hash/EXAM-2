@@ -1,3 +1,4 @@
+import { keys } from '../../api/queries';
 import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -33,8 +34,8 @@ export function useFolders() {
 
   const [open, setOpen] = useState(false);
 
-  const { data: folders = [] } = useQuery({ queryKey: ['folders'], queryFn: getFolders });
-  const { data: debts = [] } = useQuery({ queryKey: ['debts'], queryFn: getDebts });
+  const { data: folders = [] } = useQuery({ queryKey: keys.folders(), queryFn: getFolders });
+  const { data: debts = [] } = useQuery({ queryKey: keys.debts(), queryFn: getDebts });
 
   const { register, handleSubmit, reset, formState } = useForm({
     resolver: zodResolver(schema),
@@ -44,7 +45,7 @@ export function useFolders() {
   const add = useMutation({
     mutationFn: addFolder,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['folders'] });
+      queryClient.invalidateQueries({ queryKey: keys.folders() });
       reset();
       setOpen(false);
     },

@@ -1,3 +1,4 @@
+import { keys } from '../../api/queries';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getSummary, getUser } from '../../api/requests';
@@ -17,7 +18,7 @@ export function useDashboard() {
   const { t } = useTranslation();
   const user = getUser();
 
-  const { data: summary } = useQuery({ queryKey: ['summary'], queryFn: getSummary });
+  const { data: summary } = useQuery({ queryKey: keys.summary(), queryFn: getSummary });
 
   return { t, user, summary, year, months };
 }

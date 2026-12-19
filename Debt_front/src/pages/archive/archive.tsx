@@ -1,10 +1,11 @@
+import DebtControls from '../../components/DebtControls';
 import { money } from '../../api/requests';
 import { useDebtTable } from '../../components/useDebtTable';
 
 const Archive = () => {
   const {
     t,
-    search,
+    controls,search,
     contact,
     folder,
     contacts,
@@ -21,6 +22,7 @@ const Archive = () => {
   return (
     <div className="page">
       <h1>{t('archive')}</h1>
+<DebtControls {...controls}/>
 
       {isPending ? (
         <h3 className="center">{t('loading')}</h3>

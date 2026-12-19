@@ -1,3 +1,4 @@
+import { keys } from '../api/queries';
 import { useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -22,10 +23,14 @@ export function useDebtModal(enabled: boolean) {
 
   const { data: contacts = [] } = useQuery({
     enabled,
-    queryKey: ['contacts'],
+    queryKey: keys.contacts(),
     queryFn: getContacts,
   });
-  const { data: folders = [] } = useQuery({ enabled, queryKey: ['folders'], queryFn: getFolders });
+  const { data: folders = [] } = useQuery({
+    enabled,
+    queryKey: keys.folders(),
+    queryFn: getFolders,
+  });
 
   const { register, handleSubmit, control, reset, setValue, formState } = useForm({
     resolver: zodResolver(schema),
