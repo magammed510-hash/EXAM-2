@@ -1,0 +1,36 @@
+.user-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.user-list li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0;
+}
+
+.user-list li + li {
+  border-top: 1px solid #c4c9d0;
+}
+
+.user-list div {
+  overflow-wrap: anywhere;
+}
+
+.user-list small {
+  display: block;
+  margin-top: 4px;
+}
+
+.user-list .badge,
+.user-list .badge-green,
+.user-list .badge-red {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+body.dark .user-list li + li {
+  border-top-color: #49505c;
+}

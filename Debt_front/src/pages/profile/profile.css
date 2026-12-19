@@ -1,0 +1,136 @@
+.profile-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 18px;
+}
+
+.profile-top h3 {
+  margin: 8px 0 0;
+}
+
+.profile-link {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #222;
+}
+
+.profile-link div {
+  flex: 1;
+}
+
+.profile-link h4 {
+  margin: 0;
+}
+
+.setting {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid #c4c9d0;
+}
+
+.toggle {
+  margin-left: auto;
+  width: 44px;
+  height: 24px;
+  border-radius: 3px;
+  border: none;
+  background: #e5e7eb;
+  position: relative;
+  cursor: pointer;
+}
+
+.toggle::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.2s;
+}
+
+.toggle[aria-pressed="true"] {
+  background: #205bb5;
+}
+
+.toggle[aria-pressed="true"]::after {
+  left: 23px;
+}
+
+.langs {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.lang {
+  flex: 1;
+  height: 44px;
+  border-radius: 3px;
+  border: 1px solid #c4c9d0;
+  background: #ffffff;
+  color: #222;
+  cursor: pointer;
+}
+
+.lang[aria-pressed="true"] {
+  border-color: #205bb5;
+  color: #205bb5;
+  background: #eaf1fe;
+}
+
+.logout {
+  width: 100%;
+  height: 46px;
+  border-radius: 3px;
+  border: 1px solid #c83232;
+  background: #ffffff;
+  color: #c83232;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+:where(body.dark) .profile-link {
+  color: #e5e7eb;
+}
+
+:where(body.dark) .setting {
+  border-bottom: 1px solid #2c3240;
+}
+
+:where(body.dark) .toggle {
+  background: #2c3240;
+}
+
+:where(body.dark) .lang {
+  border: 1px solid #2c3240;
+  background: #1b1f29;
+  color: #e5e7eb;
+}
+
+:where(body.dark) .lang[aria-pressed="true"] {
+  background: #1f2a44;
+}
+
+:where(body.dark) .logout {
+  background: #1b1f29;
+}
+
+body.dark .toggle[aria-pressed="true"] {
+  background: #8cbaff;
+}
+
+body.dark .lang[aria-pressed="true"] {
+  border-color: #8cbaff;
+  color: #8cbaff;
+}

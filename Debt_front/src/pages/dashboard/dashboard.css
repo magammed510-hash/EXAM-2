@@ -1,0 +1,99 @@
+.dash {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.dot,
+.green-dot,
+.red-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  margin-left: 12px;
+}
+
+.green-dot {
+  background: #14804a;
+  margin-left: 0;
+}
+
+.red-dot {
+  background: #c83232;
+}
+
+.chart {
+  color: #555;
+  font-size: 13px;
+  overflow-x: auto;
+}
+
+.chart-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 40px;
+  min-width: 400px;
+}
+
+.chart-line {
+  flex: 1;
+  border-top: 1px solid #c4c9d0;
+}
+
+.months {
+  display: flex;
+  justify-content: space-between;
+  margin: 12px 0 0 25px;
+  min-width: 375px;
+}
+
+.payment {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid #c4c9d0;
+}
+
+.payment h4 {
+  margin: 0 0 4px;
+}
+
+.payment .muted {
+  margin: 0;
+}
+
+.grow {
+  flex: 1;
+}
+
+.right {
+  text-align: right;
+}
+
+:where(body.dark) .chart {
+  color: #9ca3af;
+}
+
+:where(body.dark) .chart-line {
+  border-top: 1px dashed #2c3240;
+}
+
+:where(body.dark) .payment {
+  border-bottom: 1px solid #2c3240;
+}
